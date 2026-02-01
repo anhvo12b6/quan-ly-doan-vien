@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-star"></i> Đánh giá - Xếp loại Đoàn viên</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item active">Đánh giá</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <a href="{{ url_for('danh_gia.create') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Tạo đánh giá mới
+            </a>
+            <a href="{{ url_for('danh_gia.ai_suggest') }}" class="btn btn-success">
+                <i class="fas fa-robot"></i> Gợi ý AI
+            </a>
+        </div>
+        <div class="col-md-8">
+            <form method="GET" class="row g-2">
+                <div class="col-md-4">
+                    <select name="hoc_ky" class="form-select">
+                        <option value="">Tất cả học kỳ</option>
+                        <option value="HK1" {% if request.args.get('hoc_ky')=='HK1' %}selected{% endif %}>HK1</option>
+                        <option value="HK2" {% if request.args.get('hoc_ky')=='HK2' %}selected{% endif %}>HK2</option>
+                        <option value="HK3" {% if request.args.get('hoc_ky')=='HK3' %}selected{% endif %}>HK3</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="chi_doan_id" class="form-select">
+                        <option value="">Tất cả chi đoàn</option>
+                        {% for cd in chi_doan_list %}
+                        <option value="{{ cd.id }}" {% if request.args.get('chi_doan_id')==cd.id|string %}selected{%
+                            endif %}>
+                            {{ cd.ten_chi_doan }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fas fa-filter"></i> Lọc
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if danh_gia_list %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Đoàn viên</th>
+                            <th>Chi đoàn</th>
+                            <th>Học kỳ</th>
+                            <th>Năm học</th>
+                            <th>Số HĐ</th>
+                            <th>Điểm TC</th>
+                            <th>Xếp loại AI</th>
+                            <th>Xếp loại cuối</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dg in danh_gia_list %}
+                        <tr>
+                            <td>
+                                <strong>{{ dg.doan_vien.ho_ten }}</strong><br>
+                                <small class="text-muted">{{ dg.doan_vien.ma_doan_vien }}</small>
+                            </td>
+                            <td>
+                                {% if dg.doan_vien.chi_doan %}
+                                {{ dg.doan_vien.chi_doan.ten_chi_doan }}
+                                {% else %}
+                                <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-info">{{ dg.hoc_ky }}</span></td>
+                            <td>{{ dg.nam_hoc }}</td>
+                            <td class="text-center">{{ dg.so_hoat_dong_tham_gia }}</td>
+                            <td class="text-center">
+                                <span class="badge bg-success">{{ dg.tong_diem_tich_cuc }}</span>
+                            </td>
+                            <td>
+                                {% if dg.xep_loai_ai %}
+                                {% if dg.xep_loai_ai == 'Xuất sắc' %}
+                                <span class="badge bg-danger">{{ dg.xep_loai_ai }}</span>
+                                {% elif dg.xep_loai_ai == 'Tốt' %}
+                                <span class="badge bg-success">{{ dg.xep_loai_ai }}</span>
+                                {% elif dg.xep_loai_ai == 'Khá' %}
+                                <span class="badge bg-primary">{{ dg.xep_loai_ai }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ dg.xep_loai_ai }}</span>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted">Chưa có</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if dg.xep_loai_cuoi %}
+                                {% if dg.xep_loai_cuoi == 'Xuất sắc' %}
+                                <span class="badge bg-danger">{{ dg.xep_loai_cuoi }}</span>
+                                {% elif dg.xep_loai_cuoi == 'Tốt' %}
+                                <span class="badge bg-success">{{ dg.xep_loai_cuoi }}</span>
+                                {% elif dg.xep_loai_cuoi == 'Khá' %}
+                                <span class="badge bg-primary">{{ dg.xep_loai_cuoi }}</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ dg.xep_loai_cuoi }}</span>
+                                {% endif %}
+                                {% else %}
+                                <span class="text-muted">Chưa xếp loại</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('danh_gia.edit', id=dg.id) }}" class="btn btn-sm btn-warning"
+                                    title="Chỉnh sửa">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ url_for('danh_gia.detail', id=dg.id) }}" class="btn btn-sm btn-info"
+                                    title="Xem chi tiết">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-star fa-3x text-muted mb-3"></i>
+                <p class="text-muted">Chưa có đánh giá nào</p>
+                <a href="{{ url_for('danh_gia.create') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Tạo đánh giá đầu tiên
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

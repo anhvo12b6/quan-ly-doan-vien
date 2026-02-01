@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-robot"></i> Chatbot AI Tư vấn Quy định Đoàn</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item active">Chatbot</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Avatar & Chat Area -->
+        <div class="col-lg-8 mx-auto">
+            <!-- AI Personality Selector -->
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6 class="mb-3"><i class="fas fa-user-circle"></i> Chọn trợ lý AI của bạn:</h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="ai-avatar-card" data-avatar="female" data-name="Chị Hoa" data-voice="female">
+                                <div class="avatar-preview">
+                                    <div class="avatar-circle bg-gradient-pink">
+                                        <i class="fas fa-user-graduate fa-3x text-white"></i>
+                                    </div>
+                                </div>
+                                <h6 class="mt-2">Chị Hoa</h6>
+                                <small class="text-muted">Bí thư Đoàn</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="ai-avatar-card active" data-avatar="male" data-name="Anh Minh"
+                                data-voice="male">
+                                <div class="avatar-preview">
+                                    <div class="avatar-circle bg-gradient-blue">
+                                        <i class="fas fa-user-tie fa-3x text-white"></i>
+                                    </div>
+                                </div>
+                                <h6 class="mt-2">Anh Minh</h6>
+                                <small class="text-muted">Cán bộ Đoàn</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="ai-avatar-card" data-avatar="robot" data-name="AI Bot" data-voice="robot">
+                                <div class="avatar-preview">
+                                    <div class="avatar-circle bg-gradient-purple">
+                                        <i class="fas fa-robot fa-3x text-white"></i>
+                                    </div>
+                                </div>
+                                <h6 class="mt-2">AI Bot</h6>
+                                <small class="text-muted">Trợ lý thông minh</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Interface -->
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-comments"></i>
+                            <span id="currentAvatarName">Anh Minh</span> - Trợ lý AI
+                        </h5>
+                        <div>
+                            <button class="btn btn-sm btn-light" id="btnVoice" title="Bật/Tắt giọng nói">
+                                <i class="fas fa-volume-up"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0 position-relative">
+                    <!-- Animated Avatar -->
+                    <div id="avatarContainer" class="avatar-container">
+                        <div class="avatar-large" id="mainAvatar">
+                            <div class="avatar-circle-large bg-gradient-blue">
+                                <i class="fas fa-user-tie fa-4x text-white"></i>
+                            </div>
+                            <div class="avatar-status">
+                                <span class="badge bg-success">
+                                    <i class="fas fa-circle pulse"></i> Sẵn sàng
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat Messages -->
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="welcome-message p-4">
+                            <div class="alert alert-info mb-0">
+                                <h5><i class="fas fa-hand-wave"></i> Xin chào!</h5>
+                                <p class="mb-2">Tôi là <strong id="welcomeName">Anh Minh</strong>, trợ lý AI của bạn.
+                                    Tôi có thể giúp bạn:</p>
+                                <ul class="mb-0">
+                                    <li>Tra cứu quy định Đoàn</li>
+                                    <li>Giải đáp thắc mắc về hoạt động Đoàn</li>
+                                    <li>Hướng dẫn thủ tục, quy trình</li>
+                                    <li>Tư vấn về quyền lợi đoàn viên</li>
+                                </ul>
+                                <p class="mt-2 mb-0"><strong>Hãy hỏi tôi bất cứ điều gì!</strong></p>
+                            </div>
+                        </div>
+                        <div id="chatHistory" class="px-4 pb-4"></div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white">
+                    <form id="chatForm" class="d-flex gap-2">
+                        <input type="text" id="userQuestion" class="form-control" placeholder="Nhập câu hỏi của bạn..."
+                            required autocomplete="off">
+                        <button type="submit" class="btn btn-primary" id="btnSend">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Quick Questions -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-question-circle"></i> Câu hỏi gợi ý</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2" id="quickQuestions">
+                        {% for question in suggestions %}
+                        <button class="btn btn-outline-primary btn-sm quick-question" data-question="{{ question }}">
+                            {{ question }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Avatar Cards */
+    .ai-avatar-card {
+        text-align: center;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .ai-avatar-card:hover {
+        border-color: #007bff;
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
+    }
+
+    .ai-avatar-card.active {
+        border-color: #007bff;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .ai-avatar-card.active small {
+        color: rgba(255, 255, 255, 0.9) !important;
+    }
+
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .bg-gradient-pink {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .bg-gradient-blue {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .bg-gradient-purple {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    }
+
+    /* Animated Avatar Container */
+    .avatar-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .avatar-container::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+    @keyframes rotate {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .avatar-large {
+        position: relative;
+        z-index: 1;
+    }
+
+    .avatar-circle-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+
+        0%,
+        100% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .avatar-status {
+        position: relative;
+        z-index: 2;
+    }
+
+    .pulse {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    /* Chat Messages */
+    .chat-messages {
+        height: 400px;
+        overflow-y: auto;
+        background: #f8f9fa;
+    }
+
+    .message-user {
+        background: #007bff;
+        color: white;
+        border-radius: 18px 18px 4px 18px;
+        padding: 12px 16px;
+        max-width: 70%;
+        margin-left: auto;
+        margin-bottom: 12px;
+        word-wrap: break-word;
+        animation: slideInRight 0.3s;
+    }
+
+    .message-bot {
+        background: white;
+        border: 1px solid #dee2e6;
+        border-radius: 18px 18px 18px 4px;
+        padding: 12px 16px;
+        max-width: 80%;
+        margin-right: auto;
+        margin-bottom: 12px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        animation: slideInLeft 0.3s;
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    .confidence-badge {
+        font-size: 0.75rem;
+        margin-top: 4px;
+    }
+
+    .typing-indicator {
+        display: inline-block;
+    }
+
+    .typing-indicator span {
+        height: 8px;
+        width: 8px;
+        background-color: #90949c;
+        border-radius: 50%;
+        display: inline-block;
+        margin: 0 2px;
+        animation: typing 1.4s infinite;
+    }
+
+    .typing-indicator span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .typing-indicator span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes typing {
+
+        0%,
+        60%,
+        100% {
+            transform: translateY(0);
+        }
+
+        30% {
+            transform: translateY(-10px);
+        }
+    }
+
+    /* Avatar talking animation */
+    .avatar-talking {
+        animation: talk 0.5s ease-in-out infinite;
+    }
+
+    @keyframes talk {
+
+        0%,
+        100% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.05);
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const chatForm = document.getElementById('chatForm');
+        const userQuestion = document.getElementById('userQuestion');
+        const chatHistory = document.getElementById('chatHistory');
+        const chatMessages = document.getElementById('chatMessages');
+        const mainAvatar = document.getElementById('mainAvatar');
+        const currentAvatarName = document.getElementById('currentAvatarName');
+        const welcomeName = document.getElementById('welcomeName');
+        const btnVoice = document.getElementById('btnVoice');
+
+        let voiceEnabled = false;
+        let currentAvatar = {
+            type: 'male',
+            name: 'Anh Minh',
+            voice: 'male'
+        };
+
+        // Avatar selection
+        document.querySelectorAll('.ai-avatar-card').forEach(card => {
+            card.addEventListener('click', function () {
+                // Remove active from all
+                document.querySelectorAll('.ai-avatar-card').forEach(c => c.classList.remove('active'));
+                // Add active to clicked
+                this.classList.add('active');
+
+                // Update current avatar
+                currentAvatar = {
+                    type: this.dataset.avatar,
+                    name: this.dataset.name,
+                    voice: this.dataset.voice
+                };
+
+                // Update UI
+                currentAvatarName.textContent = currentAvatar.name;
+                welcomeName.textContent = currentAvatar.name;
+
+                // Update avatar icon
+                const iconMap = {
+                    'female': 'fa-user-graduate',
+                    'male': 'fa-user-tie',
+                    'robot': 'fa-robot'
+                };
+                const colorMap = {
+                    'female': 'bg-gradient-pink',
+                    'male': 'bg-gradient-blue',
+                    'robot': 'bg-gradient-purple'
+                };
+
+                const avatarCircle = mainAvatar.querySelector('.avatar-circle-large');
+                avatarCircle.className = `avatar-circle-large ${colorMap[currentAvatar.type]}`;
+                avatarCircle.innerHTML = `<i class="fas ${iconMap[currentAvatar.type]} fa-4x text-white"></i>`;
+
+                // Animate change
+                mainAvatar.style.transform = 'scale(0.8)';
+                setTimeout(() => {
+                    mainAvatar.style.transform = 'scale(1)';
+                }, 200);
+            });
+        });
+
+        // Voice toggle
+        btnVoice.addEventListener('click', function () {
+            voiceEnabled = !voiceEnabled;
+            this.innerHTML = voiceEnabled ?
+                '<i class="fas fa-volume-up"></i>' :
+                '<i class="fas fa-volume-mute"></i>';
+            this.classList.toggle('btn-light');
+            this.classList.toggle('btn-warning');
+        });
+
+        // Handle form submission
+        chatForm.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const question = userQuestion.value.trim();
+            if (!question) return;
+
+            // Add user message
+            addMessage(question, 'user');
+            userQuestion.value = '';
+
+            // Show typing indicator and avatar talking
+            const typingId = addTypingIndicator();
+            mainAvatar.classList.add('avatar-talking');
+
+            try {
+                const response = await fetch('{{ url_for("chatbot.ask") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: question })
+                });
+
+                const data = await response.json();
+
+                // Remove typing indicator
+                document.getElementById(typingId)?.remove();
+                mainAvatar.classList.remove('avatar-talking');
+
+                if (data.success) {
+                    // Add bot response
+                    addMessage(data.answer, 'bot', data.confidence);
+
+                    // Speak if voice enabled
+                    if (voiceEnabled) {
+                        speak(data.answer);
+                    }
+                } else {
+                    addMessage('Xin lỗi, đã có lỗi xảy ra: ' + data.error, 'bot', 0);
+                }
+            } catch (error) {
+                document.getElementById(typingId)?.remove();
+                mainAvatar.classList.remove('avatar-talking');
+                addMessage('Xin lỗi, không thể kết nối đến server. Vui lòng thử lại.', 'bot', 0);
+            }
+        });
+
+        // Handle quick questions
+        document.querySelectorAll('.quick-question').forEach(button => {
+            button.addEventListener('click', function () {
+                userQuestion.value = this.dataset.question;
+                chatForm.dispatchEvent(new Event('submit'));
+            });
+        });
+
+        function addMessage(text, sender, confidence = null) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message-${sender}`;
+
+            const formattedText = text.replace(/\n/g, '<br>');
+            messageDiv.innerHTML = formattedText;
+
+            if (sender === 'bot' && confidence !== null && confidence > 0) {
+                const badge = document.createElement('div');
+                const confidencePercent = Math.round(confidence * 100);
+                let badgeClass = 'secondary';
+                if (confidencePercent >= 80) badgeClass = 'success';
+                else if (confidencePercent >= 60) badgeClass = 'primary';
+                else if (confidencePercent >= 40) badgeClass = 'warning';
+
+                badge.className = `badge bg-${badgeClass} confidence-badge`;
+                badge.textContent = `Độ tin cậy: ${confidencePercent}%`;
+                messageDiv.appendChild(badge);
+            }
+
+            chatHistory.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const id = 'typing-' + Date.now();
+            const typingDiv = document.createElement('div');
+            typingDiv.id = id;
+            typingDiv.className = 'message-bot';
+            typingDiv.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+            chatHistory.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return id;
+        }
+
+        async function speak(text) {
+            try {
+                // Call backend TTS endpoint
+                const response = await fetch('{{ url_for("chatbot.text_to_speech") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                if (!response.ok) {
+                    throw new Error('TTS API error');
+                }
+
+                // Get audio blob
+                const audioBlob = await response.blob();
+                const audioUrl = URL.createObjectURL(audioBlob);
+
+                // Create and play audio
+                const audio = new Audio(audioUrl);
+
+                // Adjust playback based on avatar
+                if (currentAvatar.type === 'female') {
+                    audio.playbackRate = 1.1;
+                    console.log('🎤 Giọng nữ (Chị Hoa)');
+                } else if (currentAvatar.type === 'male') {
+                    audio.playbackRate = 0.95;
+                    console.log('🎤 Giọng nam (Anh Minh)');
+                } else {
+                    audio.playbackRate = 1.2;
+                    console.log('🤖 Giọng robot (AI Bot)');
+                }
+
+                await audio.play();
+
+                // Clean up
+                audio.onended = () => URL.revokeObjectURL(audioUrl);
+
+            } catch (error) {
+                console.error('❌ TTS error:', error);
+            }
+        }
+
+        // Focus on input
+        userQuestion.focus();
+    });
+</script>
+{% endblock %}

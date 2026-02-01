@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-info-circle"></i> Chi tiết đánh giá</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('danh_gia.index') }}">Đánh giá</a></li>
+                    <li class="breadcrumb-item active">Chi tiết</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Thông tin đánh giá</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Đoàn viên:</strong><br>
+                            <a href="{{ url_for('doan_vien.detail', id=danh_gia.doan_vien.id) }}">
+                                {{ danh_gia.doan_vien.ho_ten }}
+                            </a>
+                            <br>
+                            <small class="text-muted">{{ danh_gia.doan_vien.ma_doan_vien }}</small>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Chi đoàn:</strong><br>
+                            {% if danh_gia.doan_vien.chi_doan %}
+                            {{ danh_gia.doan_vien.chi_doan.ten_chi_doan }}
+                            {% else %}
+                            <span class="text-muted">Chưa có</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Học kỳ:</strong> {{ danh_gia.hoc_ky }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Năm học:</strong> {{ danh_gia.nam_hoc }}
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Số hoạt động tham gia:</strong><br>
+                            <span class="badge bg-info fs-5">{{ danh_gia.so_hoat_dong_tham_gia }}</span>
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Tổng điểm tích cực:</strong><br>
+                            <span class="badge bg-success fs-5">{{ danh_gia.tong_diem_tich_cuc }}</span>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Xếp loại AI (gợi ý):</strong><br>
+                            {% if danh_gia.xep_loai_ai %}
+                            {% if danh_gia.xep_loai_ai == 'Xuất sắc' %}
+                            <span class="badge bg-danger fs-6">{{ danh_gia.xep_loai_ai }}</span>
+                            {% elif danh_gia.xep_loai_ai == 'Tốt' %}
+                            <span class="badge bg-success fs-6">{{ danh_gia.xep_loai_ai }}</span>
+                            {% elif danh_gia.xep_loai_ai == 'Khá' %}
+                            <span class="badge bg-primary fs-6">{{ danh_gia.xep_loai_ai }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary fs-6">{{ danh_gia.xep_loai_ai }}</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted">Chưa có</span>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Xếp loại cuối cùng:</strong><br>
+                            {% if danh_gia.xep_loai_cuoi %}
+                            {% if danh_gia.xep_loai_cuoi == 'Xuất sắc' %}
+                            <span class="badge bg-danger fs-6">{{ danh_gia.xep_loai_cuoi }}</span>
+                            {% elif danh_gia.xep_loai_cuoi == 'Tốt' %}
+                            <span class="badge bg-success fs-6">{{ danh_gia.xep_loai_cuoi }}</span>
+                            {% elif danh_gia.xep_loai_cuoi == 'Khá' %}
+                            <span class="badge bg-primary fs-6">{{ danh_gia.xep_loai_cuoi }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary fs-6">{{ danh_gia.xep_loai_cuoi }}</span>
+                            {% endif %}
+                            {% else %}
+                            <span class="text-muted">Chưa xếp loại</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Nhận xét:</strong><br>
+                        <div class="border p-3 bg-light rounded">
+                            {{ danh_gia.nhan_xet or 'Chưa có nhận xét' }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('danh_gia.index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                        <a href="{{ url_for('danh_gia.edit', id=danh_gia.id) }}" class="btn btn-warning">
+                            <i class="fas fa-edit"></i> Sửa
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            {% if chi_tiet_hoat_dong %}
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-list"></i> Chi tiết hoạt động đã tham gia</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tên hoạt động</th>
+                                    <th>Điểm tích cực</th>
+                                    <th>Thời gian check-in</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for hd in chi_tiet_hoat_dong %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ hd.ten }}</td>
+                                    <td><span class="badge bg-success">{{ hd.diem }}</span></td>
+                                    <td>
+                                        {% if hd.thoi_gian %}
+                                        {{ hd.thoi_gian.strftime('%d/%m/%Y %H:%M') }}
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-clock"></i> Thông tin khác</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Ngày đánh giá:</strong><br>
+                        {{ danh_gia.ngay_danh_gia.strftime('%d/%m/%Y %H:%M') if danh_gia.ngay_danh_gia else 'Chưa có' }}
+                    </p>
+
+                    {% if danh_gia.nguoi_danh_gia %}
+                    <p><strong>Người đánh giá:</strong><br>
+                        {{ danh_gia.nguoi_danh_gia.ho_ten }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-edit"></i> Sửa đánh giá</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('danh_gia.index') }}">Đánh giá</a></li>
+                    <li class="breadcrumb-item active">Sửa</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Chỉnh sửa đánh giá</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-3">
+                        <strong>Đoàn viên:</strong> {{ danh_gia.doan_vien.ho_ten }} ({{ danh_gia.doan_vien.ma_doan_vien
+                        }})<br>
+                        <strong>Kỳ đánh giá:</strong> {{ danh_gia.hoc_ky }} - {{ danh_gia.nam_hoc }}
+                    </div>
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        {{ form.doan_vien_id(type="hidden") }}
+                        {{ form.hoc_ky(type="hidden") }}
+                        {{ form.nam_hoc(type="hidden") }}
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.so_hoat_dong_tham_gia.label }}</label>
+                                {{ form.so_hoat_dong_tham_gia(class="form-control") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.tong_diem_tich_cuc.label }}</label>
+                                {{ form.tong_diem_tich_cuc(class="form-control") }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.xep_loai_ai.label }}</label>
+                                {{ form.xep_loai_ai(class="form-select", readonly=true) }}
+                                <small class="text-muted">Gợi ý từ AI (không thể sửa)</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.xep_loai_cuoi.label }} <span
+                                        class="text-danger">*</span></label>
+                                {{ form.xep_loai_cuoi(class="form-select") }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.nhan_xet.label }}</label>
+                            {{ form.nhan_xet(class="form-control", rows=4) }}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('danh_gia.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-warning">
+                                <i class="fas fa-save"></i> Cập nhật
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-history"></i> Lịch sử</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Ngày đánh giá:</strong><br>
+                        {{ danh_gia.ngay_danh_gia.strftime('%d/%m/%Y %H:%M') if danh_gia.ngay_danh_gia }}</p>
+
+                    {% if danh_gia.nguoi_danh_gia %}
+                    <p><strong>Người đánh giá:</strong><br>
+                        {{ danh_gia.nguoi_danh_gia.ho_ten }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

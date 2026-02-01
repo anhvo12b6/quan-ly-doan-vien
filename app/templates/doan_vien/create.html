@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-user-plus"></i> Thêm đoàn viên mới</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('doan_vien.index') }}">Đoàn viên</a></li>
+                    <li class="breadcrumb-item active">Thêm mới</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Thông tin đoàn viên</h5>
+                </div>
+                <div class="card-body">
+                    <!-- OCR Scanner -->
+                    <div class="alert alert-info">
+                        <i class="fas fa-camera"></i>
+                        <strong>Tính năng OCR:</strong> Upload ảnh CCCD hoặc thẻ sinh viên để tự động điền thông tin!
+                        <button type="button" class="btn btn-sm btn-success float-end" data-bs-toggle="modal"
+                            data-bs-target="#ocrModal">
+                            <i class="fas fa-scan"></i> Quét OCR
+                        </button>
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Mã đoàn viên <span class="text-danger">*</span></label>
+                                <input type="text" name="ma_doan_vien" id="maDoanVien" class="form-control" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Họ và tên <span class="text-danger">*</span></label>
+                                <input type="text" name="ho_ten" id="hoTen" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Ngày sinh</label>
+                                <input type="date" name="ngay_sinh" id="ngaySinh" class="form-control">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Giới tính</label>
+                                <select name="gioi_tinh" id="gioiTinh" class="form-select">
+                                    <option value="">-- Chọn --</option>
+                                    <option value="Nam">Nam</option>
+                                    <option value="Nữ">Nữ</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Số điện thoại</label>
+                                <input type="tel" name="sdt" id="sdt" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email" id="email" class="form-control">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Địa chỉ</label>
+                            <textarea name="dia_chi" id="diaChi" class="form-control" rows="2"></textarea>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Chi đoàn</label>
+                                <select name="chi_doan_id" class="form-select">
+                                    <option value="">-- Chọn chi đoàn --</option>
+                                    {% for cd in chi_doan_list %}
+                                    <option value="{{ cd.id }}">{{ cd.ten_chi_doan }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Ngày vào đoàn</label>
+                                <input type="date" name="ngay_vao_doan" class="form-control">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('doan_vien.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Lưu
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle"></i> Hướng dẫn</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Sử dụng OCR:</strong></p>
+                    <ol>
+                        <li>Click nút "Quét OCR"</li>
+                        <li>Chọn loại giấy tờ (CCCD hoặc Thẻ SV)</li>
+                        <li>Upload ảnh rõ nét</li>
+                        <li>Hệ thống tự động điền thông tin</li>
+                        <li>Kiểm tra và điều chỉnh nếu cần</li>
+                    </ol>
+                    <p class="text-muted small">
+                        <i class="fas fa-lightbulb"></i>
+                        Mẹo: Chụp ảnh thẳng góc, đủ ánh sáng để OCR chính xác hơn.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- OCR Modal -->
+<div class="modal fade" id="ocrModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="fas fa-camera"></i> Quét OCR</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Loại giấy tờ</label>
+                    <select id="cardType" class="form-select">
+                        <option value="cccd">CCCD/CMND</option>
+                        <option value="student_card">Thẻ sinh viên</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Upload ảnh</label>
+                    <input type="file" id="ocrImage" class="form-control" accept="image/*">
+                    <small class="text-muted">Hỗ trợ: JPG, PNG, GIF</small>
+                </div>
+
+                <div id="ocrPreview" class="mb-3 d-none">
+                    <img id="previewImg" src="" alt="Preview" class="img-fluid rounded border">
+                </div>
+
+                <div class="mb-3">
+                    <button type="button" class="btn btn-warning w-100" id="btnDemo">
+                        <i class="fas fa-flask"></i> Dùng dữ liệu Demo (không cần ảnh)
+                    </button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-success" id="btnScanOCR">
+                    <i class="fas fa-scan"></i> Quét ngay
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ocrImage = document.getElementById('ocrImage');
+        const previewImg = document.getElementById('previewImg');
+        const ocrPreview = document.getElementById('ocrPreview');
+        const btnScanOCR = document.getElementById('btnScanOCR');
+        const btnDemo = document.getElementById('btnDemo');
+        const cardType = document.getElementById('cardType');
+
+        // Preview image
+        ocrImage.addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    ocrPreview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Scan OCR
+        btnScanOCR.addEventListener('click', async function () {
+            const file = ocrImage.files[0];
+            if (!file) {
+                alert('Vui lòng chọn ảnh!');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('card_type', cardType.value);
+
+            btnScanOCR.disabled = true;
+            btnScanOCR.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang quét...';
+
+            try {
+                const response = await fetch('{{ url_for("doan_vien.ocr_scan") }}', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    fillFormWithOCRData(result.data);
+                    bootstrap.Modal.getInstance(document.getElementById('ocrModal')).hide();
+                    showAlert('success', 'Quét OCR thành công! Vui lòng kiểm tra và điều chỉnh thông tin.');
+                } else {
+                    showAlert('danger', 'Lỗi OCR: ' + result.error);
+                }
+            } catch (error) {
+                showAlert('danger', 'Lỗi kết nối: ' + error.message);
+            } finally {
+                btnScanOCR.disabled = false;
+                btnScanOCR.innerHTML = '<i class="fas fa-scan"></i> Quét ngay';
+            }
+        });
+
+        // Demo mode
+        btnDemo.addEventListener('click', async function () {
+            try {
+                const response = await fetch(`{{ url_for("doan_vien.ocr_demo") }}?type=${cardType.value}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    fillFormWithOCRData(result.data);
+                    bootstrap.Modal.getInstance(document.getElementById('ocrModal')).hide();
+                    showAlert('info', 'Đã điền dữ liệu demo! (Chế độ demo - không quét ảnh thật)');
+                }
+            } catch (error) {
+                showAlert('danger', 'Lỗi: ' + error.message);
+            }
+        });
+
+        function fillFormWithOCRData(data) {
+            if (data.ma_sinh_vien) document.getElementById('maDoanVien').value = data.ma_sinh_vien;
+            if (data.ho_ten) document.getElementById('hoTen').value = data.ho_ten;
+            if (data.ngay_sinh) document.getElementById('ngaySinh').value = data.ngay_sinh;
+            if (data.gioi_tinh) document.getElementById('gioiTinh').value = data.gioi_tinh;
+            if (data.dia_chi) document.getElementById('diaChi').value = data.dia_chi;
+        }
+
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+            document.querySelector('.card-body').insertBefore(alertDiv, document.querySelector('form'));
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+    });
+</script>
+{% endblock %}

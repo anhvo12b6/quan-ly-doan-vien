@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-plus-circle"></i> Tạo đánh giá mới</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('danh_gia.index') }}">Đánh giá</a></li>
+                    <li class="breadcrumb-item active">Tạo mới</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Thông tin đánh giá</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="danhGiaForm">
+                        {{ form.hidden_tag() }}
+
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label">{{ form.doan_vien_id.label }}</label>
+                                {{ form.doan_vien_id(class="form-select", id="doanVienSelect") }}
+                                {% if form.doan_vien_id.errors %}
+                                <div class="text-danger">{{ form.doan_vien_id.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.hoc_ky.label }}</label>
+                                {{ form.hoc_ky(class="form-select", id="hocKySelect") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.nam_hoc.label }}</label>
+                                {{ form.nam_hoc(class="form-control", placeholder="VD: 2023-2024", id="namHocInput") }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <button type="button" class="btn btn-success" id="btnAISuggest">
+                                    <i class="fas fa-robot"></i> Gợi ý AI
+                                </button>
+                                <small class="text-muted ms-2">Click để AI tự động tính toán và gợi ý</small>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.so_hoat_dong_tham_gia.label }}</label>
+                                {{ form.so_hoat_dong_tham_gia(class="form-control", id="soHoatDong") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.tong_diem_tich_cuc.label }}</label>
+                                {{ form.tong_diem_tich_cuc(class="form-control", id="tongDiem") }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.xep_loai_ai.label }}</label>
+                                {{ form.xep_loai_ai(class="form-select", id="xepLoaiAI", readonly=true) }}
+                                <small class="text-muted">Gợi ý từ AI</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.xep_loai_cuoi.label }} <span
+                                        class="text-danger">*</span></label>
+                                {{ form.xep_loai_cuoi(class="form-select") }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.nhan_xet.label }}</label>
+                            {{ form.nhan_xet(class="form-control", rows=4, id="nhanXet") }}
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('danh_gia.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Lưu đánh giá
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle"></i> Tiêu chuẩn xếp loại</h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Xếp loại</th>
+                                <th>Hoạt động</th>
+                                <th>Điểm TC</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="badge bg-danger">Xuất sắc</span></td>
+                                <td>≥ 12</td>
+                                <td>≥ 50</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-success">Tốt</span></td>
+                                <td>≥ 8</td>
+                                <td>≥ 35</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-primary">Khá</span></td>
+                                <td>≥ 5</td>
+                                <td>≥ 20</td>
+                            </tr>
+                            <tr>
+                                <td><span class="badge bg-secondary">Trung bình</span></td>
+                                <td>≥ 3</td>
+                                <td>≥ 10</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const btnAISuggest = document.getElementById('btnAISuggest');
+        const doanVienSelect = document.getElementById('doanVienSelect');
+        const hocKySelect = document.getElementById('hocKySelect');
+        const namHocInput = document.getElementById('namHocInput');
+
+        btnAISuggest.addEventListener('click', async function () {
+            const doanVienId = doanVienSelect.value;
+            const hocKy = hocKySelect.value;
+            const namHoc = namHocInput.value;
+
+            if (!doanVienId || doanVienId == '0') {
+                alert('Vui lòng chọn đoàn viên!');
+                return;
+            }
+
+            if (!hocKy || !namHoc) {
+                alert('Vui lòng chọn học kỳ và năm học!');
+                return;
+            }
+
+            // Show loading
+            btnAISuggest.disabled = true;
+            btnAISuggest.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+
+            try {
+                const response = await fetch(`/danh-gia/ai-suggest/${doanVienId}?hoc_ky=${hocKy}&nam_hoc=${namHoc}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    // Điền dữ liệu vào form
+                    document.getElementById('soHoatDong').value = result.data.so_hoat_dong;
+                    document.getElementById('tongDiem').value = result.data.tong_diem;
+                    document.getElementById('xepLoaiAI').value = result.data.xep_loai;
+                    document.getElementById('nhanXet').value = result.data.nhan_xet;
+
+                    // Tự động chọn xếp loại cuối = AI
+                    const xepLoaiCuoiSelect = document.querySelector('select[name="xep_loai_cuoi"]');
+                    xepLoaiCuoiSelect.value = result.data.xep_loai;
+
+                    // Show success message
+                    showAlert('success', `AI đã phân tích: ${result.data.so_hoat_dong} hoạt động, ${result.data.tong_diem} điểm → Xếp loại: ${result.data.xep_loai}`);
+                } else {
+                    showAlert('danger', 'Có lỗi xảy ra khi gọi AI!');
+                }
+            } catch (error) {
+                showAlert('danger', 'Lỗi kết nối: ' + error.message);
+            } finally {
+                btnAISuggest.disabled = false;
+                btnAISuggest.innerHTML = '<i class="fas fa-robot"></i> Gợi ý AI';
+            }
+        });
+
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+            document.querySelector('.card-body').insertBefore(alertDiv, document.querySelector('form'));
+
+            setTimeout(() => alertDiv.remove(), 5000);
+        }
+    });
+</script>
+{% endblock %}

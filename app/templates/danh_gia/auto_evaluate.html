@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-robot"></i> Tự động đánh giá hàng loạt</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('danh_gia.index') }}">Đánh giá</a></li>
+                    <li class="breadcrumb-item active">Tự động đánh giá</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-magic"></i> Đánh giá tự động bằng AI</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Hướng dẫn:</strong> Chọn học kỳ, năm học và chi đoàn (hoặc tất cả).
+                        Hệ thống AI sẽ tự động tính toán số hoạt động, điểm tích cực và gợi ý xếp loại
+                        cho tất cả đoàn viên.
+                    </div>
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.hoc_ky.label }} <span
+                                        class="text-danger">*</span></label>
+                                {{ form.hoc_ky(class="form-select") }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">{{ form.nam_hoc.label }} <span
+                                        class="text-danger">*</span></label>
+                                {{ form.nam_hoc(class="form-control", placeholder="VD: 2023-2024") }}
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">{{ form.chi_doan_id.label }}</label>
+                            {{ form.chi_doan_id(class="form-select") }}
+                            <small class="text-muted">Để trống để đánh giá tất cả chi đoàn</small>
+                        </div>
+
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h6 class="card-title"><i class="fas fa-cogs"></i> Quy trình AI sẽ thực hiện:</h6>
+                                <ol class="mb-0">
+                                    <li>Lấy danh sách đoàn viên theo bộ lọc</li>
+                                    <li>Tính toán số hoạt động đã tham gia</li>
+                                    <li>Tính tổng điểm tích cực</li>
+                                    <li>Phân tích tỷ lệ tham gia</li>
+                                    <li>Gợi ý xếp loại dựa trên tiêu chuẩn</li>
+                                    <li>Tạo nhận xét tự động</li>
+                                    <li>Lưu kết quả vào hệ thống</li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('danh_gia.index') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-robot"></i> Bắt đầu đánh giá tự động
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Tiêu chuẩn xếp loại AI</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Xếp loại</th>
+                                    <th>Số hoạt động tối thiểu</th>
+                                    <th>Điểm tích cực tối thiểu</th>
+                                    <th>Tỷ lệ tham gia</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-danger">Xuất sắc</span></td>
+                                    <td>≥ 12 hoạt động</td>
+                                    <td>≥ 50 điểm</td>
+                                    <td>≥ 90%</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-success">Tốt</span></td>
+                                    <td>≥ 8 hoạt động</td>
+                                    <td>≥ 35 điểm</td>
+                                    <td>≥ 75%</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-primary">Khá</span></td>
+                                    <td>≥ 5 hoạt động</td>
+                                    <td>≥ 20 điểm</td>
+                                    <td>≥ 60%</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">Trung bình</span></td>
+                                    <td>≥ 3 hoạt động</td>
+                                    <td>≥ 10 điểm</td>
+                                    <td>≥ 40%</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-dark">Yếu</span></td>
+                                    <td>
+                                        < 3 hoạt động</td>
+                                    <td>
+                                        < 10 điểm</td>
+                                    <td>
+                                        < 40%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

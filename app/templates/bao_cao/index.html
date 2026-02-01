@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-chart-bar"></i> Báo cáo - Thống kê</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item active">Báo cáo</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Tổng quan -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Tổng đoàn viên</h6>
+                            <h2 class="card-title mb-0">{{ stats.total_doan_vien }}</h2>
+                        </div>
+                        <i class="fas fa-user-graduate fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Tổng chi đoàn</h6>
+                            <h2 class="card-title mb-0">{{ stats.total_chi_doan }}</h2>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Tổng hoạt động</h6>
+                            <h2 class="card-title mb-0">{{ stats.total_hoat_dong }}</h2>
+                        </div>
+                        <i class="fas fa-calendar-alt fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-subtitle mb-2">Cán bộ</h6>
+                            <h2 class="card-title mb-0">{{ stats.total_can_bo }}</h2>
+                        </div>
+                        <i class="fas fa-user-tie fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê theo chi đoàn -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Thống kê theo Chi đoàn</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Chi đoàn</th>
+                                    <th>Số đoàn viên</th>
+                                    <th>Đang sinh hoạt</th>
+                                    <th>Tạm dừng</th>
+                                    <th>Cán bộ phụ trách</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cd in chi_doan_stats %}
+                                <tr>
+                                    <td><strong>{{ cd.ten_chi_doan }}</strong></td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ cd.so_doan_vien }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">{{ cd.dang_sinh_hoat }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-warning">{{ cd.tam_dung }}</span>
+                                    </td>
+                                    <td>
+                                        {% if cd.can_bo %}
+                                        {{ cd.can_bo.ho_ten }}
+                                        {% else %}
+                                        <span class="text-muted">Chưa có</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('bao_cao.chi_doan_detail', id=cd.id) }}"
+                                            class="btn btn-sm btn-info">
+                                            <i class="fas fa-chart-line"></i> Chi tiết
+                                        </a>
+                                        <a href="{{ url_for('bao_cao.export_excel', chi_doan_id=cd.id) }}"
+                                            class="btn btn-sm btn-success">
+                                            <i class="fas fa-file-excel"></i> Excel
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export options -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-download"></i> Xuất báo cáo</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Báo cáo tổng hợp</h6>
+                            <a href="{{ url_for('bao_cao.export_excel') }}" class="btn btn-success me-2">
+                                <i class="fas fa-file-excel"></i> Xuất Excel
+                            </a>
+                            <a href="{{ url_for('bao_cao.export_pdf') }}" class="btn btn-danger">
+                                <i class="fas fa-file-pdf"></i> Xuất PDF
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Báo cáo theo kỳ</h6>
+                            <form method="GET" action="{{ url_for('bao_cao.export_by_term') }}" class="row g-2">
+                                <div class="col-md-4">
+                                    <select name="hoc_ky" class="form-select" required>
+                                        <option value="">Chọn học kỳ</option>
+                                        <option value="HK1">HK1</option>
+                                        <option value="HK2">HK2</option>
+                                        <option value="HK3">HK3</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" name="nam_hoc" class="form-control"
+                                        placeholder="Năm học (VD: 2023-2024)" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-download"></i> Xuất báo cáo
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

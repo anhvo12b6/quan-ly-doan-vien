@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-calendar-alt"></i> Quản lý Hoạt động</h2>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Trang chủ</a></li>
+                    <li class="breadcrumb-item active">Hoạt động</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a href="{{ url_for('hoat_dong.create') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Tạo hoạt động mới
+            </a>
+        </div>
+        <div class="col-md-6">
+            <div class="btn-group float-end" role="group">
+                <a href="{{ url_for('hoat_dong.index') }}"
+                    class="btn btn-outline-primary {% if not request.args.get('filter') %}active{% endif %}">
+                    Tất cả
+                </a>
+                <a href="{{ url_for('hoat_dong.index', filter='upcoming') }}"
+                    class="btn btn-outline-primary {% if request.args.get('filter') == 'upcoming' %}active{% endif %}">
+                    Sắp diễn ra
+                </a>
+                <a href="{{ url_for('hoat_dong.index', filter='past') }}"
+                    class="btn btn-outline-primary {% if request.args.get('filter') == 'past' %}active{% endif %}">
+                    Đã qua
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        {% if hoat_dong_list %}
+        {% for hd in hoat_dong_list %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">{{ hd.ten_hoat_dong }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <i class="fas fa-calendar"></i>
+                        <strong>Thời gian:</strong> {{ hd.thoi_gian.strftime('%d/%m/%Y %H:%M') if hd.thoi_gian }}
+                    </p>
+                    <p class="card-text">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <strong>Địa điểm:</strong> {{ hd.dia_diem or 'Chưa xác định' }}
+                    </p>
+                    <p class="card-text">
+                        <i class="fas fa-star"></i>
+                        <strong>Điểm tích cực:</strong>
+                        <span class="badge bg-success">{{ hd.diem_tich_cuc }}</span>
+                    </p>
+                    <p class="card-text">
+                        <i class="fas fa-users"></i>
+                        <strong>Đã đăng ký:</strong> {{ hd.so_nguoi_dang_ky }} |
+                        <strong>Đã tham gia:</strong> {{ hd.so_nguoi_tham_gia }}
+                    </p>
+                    {% if hd.mo_ta %}
+                    <p class="card-text text-muted small">
+                        {{ hd.mo_ta[:100] }}{% if hd.mo_ta|length > 100 %}...{% endif %}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <a href="{{ url_for('hoat_dong.detail', id=hd.id) }}" class="btn btn-sm btn-info">
+                        <i class="fas fa-eye"></i> Chi tiết
+                    </a>
+                    <a href="{{ url_for('hoat_dong.edit', id=hd.id) }}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i> Sửa
+                    </a>
+                    <a href="{{ url_for('hoat_dong.checkin', id=hd.id) }}" class="btn btn-sm btn-success">
+                        <i class="fas fa-qrcode"></i> Check-in
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Chưa có hoạt động nào</p>
+                    <a href="{{ url_for('hoat_dong.create') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Tạo hoạt động đầu tiên
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
